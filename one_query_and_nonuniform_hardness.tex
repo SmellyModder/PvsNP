@@ -1,0 +1,878 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\bits}[1]{\{0,1\}^{#1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tab}{\operatorname{tab}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\HALT}{\mathrm{HALT}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\PP}{\mathrm{P}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{One Query to the Kolmogorov Half Threshold\\[5pt]
+\large A simpler proof, the $KT$ case and nonuniform hardness}
+\author{Luke Tonon (AI-assisted draft)}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+One query to the set $\{y:Q(y)>|y|/2\}$ can decide the halting
+problem under a nonuniform polynomial-length projection. Here $Q$
+is plain or prefix-free Kolmogorov complexity. More generally, the
+predicates reducible in this way are exactly those whose truth tables
+have polynomial-length descriptions. The query needs no answer
+processing and can have a two-sided power gap. All tables meeting
+a fixed polynomial description bound can share the same input wires.
+We give a proof using a coupon collector calculation and binary
+linear algebra. Separate arguments quantify circuit size for the
+threshold bit and the numerical complexity function.
+\end{abstract}
+
+\section{One wiring for many truth tables}
+
+Let $Q$ denote plain $C$ or prefix-free $K$ for a fixed optimal machine.
+Put $H_Q=\{y:Q(y)>|y|/2\}$. For $D\colon\bits n\to\bits1$ write
+$\tab(D)$ for its truth table in lexicographic order. A projection
+uses only constants, input bits and their negations. Every choice of
+wires is made before the input is supplied. Logarithms are binary
+except $\ln$.
+
+\begin{theorem}\label{th:shared}
+Fix an integer $c\ge1$ and real numbers $0<\alpha<\beta<1$.
+There is an integer $s$ such that for every sufficiently large $n$
+one can choose equal-length one-bit-input blocks $g_1,\ldots,g_n$
+with total length at most $M^\beta$, where $M=n^s$.
+For \emph{every} $D$ with $Q(\tab(D))\le n^c$ there is a fixed prefix
+$y_D$ making $f_D(x)=y_D g_1(x_1)\cdots g_n(x_n)$ of length $M$, with
+\[
+ \begin{aligned}
+ D(x)=1&\ \Longrightarrow\ Q(f_D(x))>M/2+M^\alpha,\\
+ D(x)=0&\ \Longrightarrow\ Q(f_D(x))<M/2-M^\alpha .
+ \end{aligned}
+\]
+The blocks are identical across all these choices of $D$.
+\end{theorem}
+
+This strengthens the existential result in the earlier draft
+\cite{original}. We give a separate derivation for polynomial lengths,
+leaving the sharper length estimates there. The output complexity
+is unrestricted throughout. Sections~5--8 discuss the consequences.
+
+For example, at a fixed input length the same variable blocks can
+serve both the $K(x)\le\fl{n/3}$ and $KT(x)<n/2$ questions by
+changing only a string of constants. This is a statement about
+existence. It gives no efficient algorithm to choose the constants.
+
+\newpage
+\section{A block with a hidden disagreement}
+
+We use an identity from private information retrieval, following
+Ragavan \cite[Sec.~7.3]{rag}. Appendix~A proves the version used here.
+All bit sums are in $\F$. List the singletons $x_i$ and pairs $x_ix_j$
+for $i<j$ in $\mu(x)$, of length $h=n+\binom n2$.
+
+\begin{lemma}\label{lem:algebra}
+For some $R\le\cl{\log_{7/6}n}+6$ with $R\ge1$, put $p=R+1$.
+There are computable functions giving bits
+\[
+ a_i=A_i(D,Y_1,\ldots,Y_{i-1},Y_i+\mu(x))\quad (1\le i\le R),
+ \qquad a_p=A_p(D,Y_1,\ldots,Y_R)
+\]
+whose sum is $D(x)$ for every $D,x$ and every tuple of $h$-bit vectors
+$Y_1,\ldots,Y_R$. For fixed arguments other than $D$, each answer
+is linear in the entries of $\tab(D)$.
+\end{lemma}
+
+\paragraph{Prepare just one answer.}
+Following the background distribution of Bogner and Verduyn Lunel
+\cite[Sec.~3]{bvl}, choose a uniform $J\in[p]$ and independent uniform
+$U_1,\ldots,U_R\in\F^h$. Set $Y_i=U_i$, except that when $J\le R$,
+set $Y_J=U_J+\mu(x)$. For fixed $x$, the tuple $Y$ is uniform for
+every $J$. When $J\le R$, the chosen answer sees $Y_J+\mu(x)=U_J$.
+Its earlier vectors are unshifted. For $J=p$, the last answer
+sees only $U$. Thus $a_J$ can be fixed before seeing $x$.
+
+Choose $w$ uniformly among the even-parity $p$-bit strings with
+$w_J\ne a_J$. Store the first $p-1$ bits as constants. The last bit
+is determined by parity. Of the $p-1$ stored bits, just one needs to
+depend on $D$. If $J<p$, store $1+a_J$ in position $J$ and choose
+the others freely. If $J=p$, choose the first $p-2$ freely and set
+$w_{p-1}$ so that $w_p=1+a_p$.
+
+\paragraph{Encode the vectors legally.}
+Each entry of $Y$ has the form $ab+u$ with $a,b$ input bits or constants
+and $u$ an entry of $U$. For inactive entries take $a=b=0$. With
+independent fair bits $r,s,t$ for each entry, output
+\[
+            (z_1,z_2,z_3,z_4)=(a+r,b+s,sa+t,rb+rs+u+t).
+\]
+Each position is a constant or a literal. The first three positions
+are independent fair bits for fixed $a,b$ because they recover $r,s,t$
+in order. The identity $z_1z_2+z_3+z_4=ab+u$ recovers the entry.
+Thus a block of length $L=4Rh+p-1$ is equivalent to $(Y,w)$ and
+$3Rh$ extra independent uniform bits. The entire encoding of $Y$
+can be shared across the predicates.
+
+For instance, in an active pair position take $a=x_j$, $b=x_k$,
+$u=1$ and masks $(r,s,t)=(1,0,1)$. The four output bits become
+$(1+x_j,x_k,1,x_k)$. The product of the first two, added to the last
+two bits, gives $1+x_jx_k$. Only the analysis uses the product.
+
+\newpage
+\section{Why the side with odd parity has more entropy}
+
+Fix $x$ and $Y$. Then $a=(a_i)$ is fixed and $J$ is still uniform.
+Put $e=w+a$, $d=\wt(e)$ and $b=D(x)$. The vector $e$ has parity
+$b$, and it contains a one in position $J$. Exactly $d$ choices of
+$J$ could have produced a particular $w$. Its conditional probability
+is $d/(p2^{p-2})$. Including $Y$ and the independent extra bits gives
+the negative logarithm of the \emph{marginal} probability of a
+whole block. This self-information equals
+\[
+             I=L-1+\log(p/d).
+\]
+To sample $d$ we may fix any $J$. The other $p-1$ bits of $e$ are
+uniform subject to their parity being $1+b$. This sampling shortcut
+does not condition the probability in the definition of $I$ on $J$.
+
+\begin{lemma}[Coupon collector formula]\label{lem:entropy}
+Write $H_b=\E[I]$ in the experiment of parity $b$. Let $\tau$ count
+the draws needed to see all $p$ labels under independent uniform draws
+from $[p]$. Then
+\[
+ H_1-H_0=\frac{2^{2-p}}{\ln 2}\,\E\frac1{\tau-1}
+       \ \ge\ \frac{2^{2-p}}{(\ln 2)p(p-1)} .
+\]
+\end{lemma}
+\begin{proof}
+Expand $-\ln(d/p)=\sum_{r\ge1}(1-d/p)^r/r$. Each series converges
+since $d\ge1$. With $e$ fixed, $(1-d/p)^r$ is the probability that
+$r$ independent draws from $[p]$ avoid every position containing a one.
+Compare the two parities using the same draws.
+\begin{itemize}
+\item If a draw hits $J$, avoidance is impossible in either case.
+\item If the draws avoid $J$ and miss some other position, the tested
+bits have identical uniform marginals. An untested bit can enforce
+either required parity.
+\item If the draws cover precisely $[p]\setminus\{J\}$, avoidance
+requires every free bit to be zero. This occurs with probability
+$2^{2-p}$ for $b=1$ and zero for $b=0$.
+\end{itemize}
+The last coverage event has probability $\Pr(\tau=r+1)$. Indeed, any
+one of $p$ labels can be missing and the next draw must find it, with
+probability $1/p$. Summing the differences with weights $1/r$ proves
+the formula. Waiting for a new label with $j$ labels missing takes
+$p/j$ draws on average. Hence $\E(\tau-1)=p\sum_{j=1}^{p-1}1/j
+\le p(p-1)$. Convexity of the reciprocal finishes the proof.
+\end{proof}
+
+For $p=3$ the even-parity case $b=0$ forces $d=2$.
+For $b=1$, the two possibilities $d=1,3$ each have probability
+$1/2$. The difference in mean information is therefore
+$\tfrac12\log 3-\log(3/2)\approx0.208$ bits. The calculation above
+shows why the sign persists for arbitrarily many answers.
+
+\newpage
+\section{Fixing one choice for every table and input}
+
+We prove Theorem~\ref{th:shared}. From the bound on $p$,
+$L\le n^3$ and $H_1-H_0\ge n^{-5}=:\delta$ eventually.
+Indeed $2^p=O(n^{\log_{7/6}2})$ with $\log_{7/6}2<5$, and the
+factor $p(p-1)$ is $O((\log n)^2)$. Choose positive integers $s,t$
+such that
+\[
+        t>c+11,\qquad s\alpha<t-5,\qquad t+3<s\beta.
+\]
+Such integers exist since $\alpha<\beta$. Set $M=n^s$, $T=n^t$.
+
+\paragraph{Align the means.}
+Take $T$ independent blocks. Put $\ell=\fl{M/2}$ and append
+$u=\ell-\fl{T(H_0+H_1)/2}$ independent fair constant bits.
+Fill the remaining positions with zeros. Both counts are nonnegative
+for large $n$, since $H_b\le L$ and $TL\le n^{t+3}=o(M)$.
+Group positions by their potential input label. In each four-bit
+encoding, positions one and three belong to the first factor and
+positions two and four to the second. Use the active assignment even
+in inactive rows, with $(x_j,1)$ for a singleton. Place unassigned
+positions first, followed by the groups in increasing input order,
+preserving order within each group. This permutation is computable
+from the length parameters alone. Each input has $2nRT$ positions
+from its singleton and $n-1$ pairs. The suffix length is at most
+$TL<M^\beta$.
+
+\paragraph{Fix a pair $(D,x)$.}
+Let $S$ be the self-information of the final output under the random
+choice of wires and constants. It equals $u$ plus the sum of the $T$
+block self-informations. By Hoeffding's inequality for intervals of
+width $\log p\le p$,
+\[
+ \Pr\{|S-u-TH_{D(x)}|>T\delta/4\}
+ \le 2\exp[-T\delta^2/(8p^2)]=2^{-\omega(n^c)} .
+\]
+The midpoint of the two means lies in $[\ell,\ell+1)$.
+Put $B=\fl{T\delta/16}$. Except on this event, $S\ge\ell+2B$ for
+$D(x)=1$ and $S\le\ell-2B$ for $D(x)=0$. Here
+$B=\omega(n^c+M^\alpha)$.
+
+For completeness, for a summand $Z$ put
+$\psi(\lambda)=\ln\E\exp(\lambda(Z-\E Z))$.
+Then $\psi(0)=\psi'(0)=0$. The second derivative is a variance under
+exponential reweighting, bounded by $p^2/4$ using distance from the
+midpoint of the interval. Thus $\psi(\lambda)\le\lambda^2p^2/8$.
+Independence and Markov's inequality at $\lambda=\pm\delta/p^2$
+give the two tails.
+
+\newpage
+\subsection{Turning probability into descriptions}
+
+\paragraph{High side.}
+When $S\ge\ell+2B$, each such outcome has probability at most
+$2^{-\ell-2B}$. Fewer than $2^{\ell+B+1}$ programs have length at most
+$\ell+B$. Thus the probability of this event together with
+$Q(f_D(x))\le\ell+B$ is at most $2^{1-B}$.
+
+\paragraph{Low side.}
+When $S\le\ell-2B$, the output occurs in a list of at most
+$2^{\ell-2B}$ strings, namely all strings of probability at least
+$2^{-(\ell-2B)}$. Given $x$, a program for $\tab(D)$ and the integer
+parameters $n,M,T,u,B$, a decoder computes that list in lexicographic
+order. All choices have rational probabilities. It can enumerate them
+and add probabilities exactly. The decoder never evaluates a logarithm
+to decide a tie. In particular $u$ is supplied as an integer.
+
+Give the index in this list in exactly $\ell-2B$ bits. Using
+self-delimiting integers for the parameters and the program length,
+the decoder knows all field lengths, also in the prefix-free case.
+The resulting description has length
+\[
+              \ell-2B+n^c+n+O(\log M)<\ell-B .
+\]
+It describes the output without recording the successful wiring.
+For a short program that happens to simulate the reference machine
+itself, only termination on the supplied correct data is needed.
+
+\paragraph{All tables at once.}
+Use the same $J,U$, free bits of $w$, four-bit masks and padding bits
+across all predicates, independently from block to block. Only the
+one designated bit of $w$ per block changes with $D$. Each separate
+experiment has the law proved above. By program counting there are
+fewer than $2^{n^c+1}$ eligible tables, whether or not we can list
+them and recognize when the list is complete. The probability that
+any pair fails is at most
+\[
+ 2^{n^c+1+n}\left(2\exp[-T\delta^2/(8p^2)]+2^{1-B}\right)=o(1).
+\]
+A single successful choice therefore exists. The strict bounds with
+$\ell\pm B$ imply those with $M/2\pm M^\alpha$, including odd $M$.
+This proves Theorem~\ref{th:shared}.
+
+In fact the $T$ adjustable bits are affine functions of $\tab(D)$ by
+Lemma~\ref{lem:algebra}. These functions describe how to choose advice.
+They are not additional gates in the projection. The common wiring
+can itself have high Kolmogorov complexity.
+
+\newpage
+\section{The \texorpdfstring{$KT$}{KT} question and the separation argument}
+
+For the usual bitwise time-bounded measure $KT$, a witness to
+$KT(x)\le k$ consists of a description $d$ and time allowance $t$
+with $|d|+t\le k$ satisfying the bounded bit tests, including the
+end-of-string convention \cite{aht,abr}. There are finitely many
+candidates. Simulating the prescribed tests for each candidate decides
+the predicate. This also works for a strict inequality.
+
+\begin{corollary}
+Each of the following source predicates admits the conclusions of
+Theorem~\ref{th:shared} for every fixed $0<\alpha<\beta<1$.
+\begin{itemize}
+\item The tests $KT(x)<n/2$, $KT(x)\le\fl{n/3}$, or either comparison
+at any prescribed integer cutoff $0\le k_n\le n$.
+\item Full $\mathrm{MKTP}$ on encoded pairs $(x,i)$, with either
+$KT(x)<i$ or $KT(x)\le i$ and a fixed decidable encoding.
+\item The corresponding unrestricted $Q$ tests on $n$-bit words with
+cutoffs $k_n$ between zero and $n$.
+\end{itemize}
+\end{corollary}
+\begin{proof}
+For $KT$, loop through the inputs in order, deciding each predicate.
+The first two tables cost $O(\log n)$ bits, including the cutoff if
+necessary. For pairs, $n$ denotes the whole encoded length. For $Q$,
+give $n,k_n$ and the exact count of low strings. Enumerate short programs
+in parallel until that many distinct $n$-bit outputs appear. This costs
+$O(n)$ bits and applies to strict comparisons by adjusting the cutoff.
+\end{proof}
+
+For example, the sharper estimates of \cite[Corollary~8.1]{original}
+permit $M=n^{16}$, gaps $M^{1/4}=n^4$ on both sides and a suffix of
+length at most $M^{3/4}=n^{12}$. The half threshold on the output
+uses unrestricted $Q$. A resource bound on the output decoder would
+require another argument.
+
+\paragraph{What is ruled out.}
+The projection conclusion in \cite[Theorem~40]{aht} follows here
+without the stated class-membership hypothesis. A separation by
+disproving that conclusion alone is therefore unavailable. If the term
+$2^{\sqrt{\log n}}$ in the comment on \cite[Problem~4]{simons} is
+read as an \emph{additive} number of bits, the power gap above also
+exceeds it. The fixed fractions in the problem itself are a separate
+condition. No membership in a zero-knowledge class follows. Efficient
+uniform generation of the random projection is an additional demand.
+
+\newpage
+\subsection{Why the two exponents matter}
+
+The statement in the author manuscript \cite[Theorem~42]{aht} merits
+care. Its proof uses a suffix whose length is bounded by the same
+power of $M$ as the gap. Allender's publication list \cite{notice}
+flags a proof error. Here is a direct way to check the relevant
+distinction independently of that statement.
+
+Suppose the variable suffix has $n$ equal blocks and total length at
+most $M^\beta$. Let $D$ be nonconstant. Some edge of the input cube
+crosses its boundary, by walking between inputs with distinct labels.
+The outputs at the endpoints differ in just one block of length
+$b\le M^\beta/n$. A description of either output, the replacement
+block and $O(\log(n+M))$ bits of metadata specify the other. Therefore
+\[
+            |Q(f(x))-Q(f(x'))|\le M^\beta/n+O(\log(n+M)).
+\]
+For $\beta\le\alpha$, even a one-sided gap of $M^\alpha$ is impossible
+as $n$ grows. Indeed $b\ge1$ forces $n\le M^\beta$. For $\beta>\alpha$
+the construction has enough room by choosing $s$ large. Thus for
+nonconstant source predicates with polynomially describable tables,
+the strict inequality between these exponents is the exact criterion
+for this layout when the polynomial degree is free.
+
+\paragraph{Why the wiring cannot simply be generated from the length.}
+For a fixed decidable language, at each length with a yes-input
+the first such input is computable from $n$. A uniform deterministic
+procedure for the projection would give an $O(\log n)$-bit program
+for a high-complexity output, impossible at sufficiently large such
+lengths in our theorem. We can quantify the cost of the advice.
+
+Fix a decidable source, polynomial output length $M$, integer cutoffs
+$0\le l\le h<M$ and a computably specified finite set of allowed
+wirings. Suppose at least one sends all yes-inputs to $Q>h$ and all
+no-inputs to $Q\le l$. At lengths with a yes-input the minimum
+complexity of a successful wiring is
+\[
+                             h+O(\log(n+M)).
+\]
+The lower bound uses the first yes-input. For the upper bound give
+the number of $M$-bit strings with $Q\le h$ in $h+1$ bits. Recover the
+entire list and discard candidates that fail the yes-input test.
+In parallel enumerate outputs of programs of length at most $l$.
+Return a remaining candidate as soon as every one of its no-input
+outputs has appeared. One must eventually qualify. This proof charges
+the true count as advice, and it assumes that the permitted wirings
+are listable from the length and logarithmically many parameter bits.
+
+\newpage
+\section{How much computation can one query represent?}
+
+Use $\RE/\poly$ to mean that one fixed computably enumerable relation
+accepts $(x,a_n)$ precisely on yes-inputs, for a suitable advice string
+$a_n$ of polynomial length. The relation can run forever on a no-input.
+In $\PP^A/\poly$ the machine runs in polynomial time with polynomial
+advice and may use adaptive queries to $A$. Use a standard efficient
+encoding of machine-input pairs for $\HALT$.
+
+\begin{theorem}\label{th:oracle}
+The following classes of languages are equal.
+\begin{enumerate}
+\item Languages $D$ satisfying $Q(\tab(D_n))\le n^{O(1)}$, with $D_n$
+their length-$n$ restrictions.
+\item Languages given by one nonuniform polynomial-length projection
+followed by the single membership bit of $H_Q$.
+\item $\PP^{H_Q}/\poly$, $\PP^{\HALT}/\poly$ and $\RE/\poly$.
+\end{enumerate}
+The single projected query can be required to satisfy both power
+gaps of Theorem~\ref{th:shared} for any fixed permitted exponents.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{th:shared} gives $1\Rightarrow2$. A polynomial-time machine
+can take the wiring as advice, so class 2 is contained in
+$\PP^{H_Q}/\poly$. Membership in $H_Q$ can be decided by negating the
+answer to one halting query about a search for a short program. Likewise
+$\RE/\poly$ is contained in $\PP^{\HALT}/\poly$ by asking whether the
+recognizer reaches acceptance.
+
+For the reverse containment, let $p(n)$ bound all query lengths and
+the running time of a polynomial-time oracle computation with advice.
+Give a decoder the machine's advice and the exact number of yes-instances
+of $\HALT$ of length at most $p(n)$. This count uses at most $p(n)+1$
+bits. Enumerate all such halting instances until the count is reached.
+The decoder can now answer every possible query, including those
+chosen adaptively, and simulate the machine on all $n$-bit inputs.
+Thus $\PP^{\HALT}/\poly$ is contained in class 1. Finally a program
+printing the table is itself permissible advice to a recognizer,
+giving $1\Rightarrow\RE/\poly$.
+
+To handle any finite exceptional input length, extend its table to
+a larger length $n'$ by ignoring the extra bits. The extended table
+has a description of length $O_D(\log n')$. Apply
+Theorem~\ref{th:shared} there and wire the extra inputs to zero.
+Finitely many such exceptions preserve a polynomial length bound.
+\end{proof}
+
+The same equality holds for a numerical $Q$ oracle with binary
+answers. It can decide $H_Q$, and a halting oracle can find the
+minimum program length by polynomially many short-program existence
+queries. Allender et al.\ \cite[Corollary~32]{power} already reduce
+halting to a related plain-complexity test using nonuniform
+truth-table reductions. Item 2 requires just one literal projection
+and uses the answer directly.
+
+\newpage
+\subsection{Consequences and limits of this equivalence}
+
+\paragraph{Every decidable language and every c.e. language.}
+Every fixed decidable predicate has a truth-table program of length
+$O(\log n)$ that includes $n$ and runs the decision algorithm on the
+whole cube. For a computably enumerable predicate, include its exact
+number of length-$n$ members in $n+1$ bits and wait until all are
+enumerated. Complementing a table adds only constant program overhead.
+This covers halting, its complement and any fixed undecidable
+computably enumerable problem. Even a predicate whose truth tables
+have tiny descriptions can have high circuit complexity.
+
+\paragraph{A question about halting.}
+Allender, Hirahara and Tirumala \cite[pp.~5, 25]{aht} discuss whether
+there exists a nonuniform projection from $\HALT$ to their promise
+problem. On queries of length $M$ the yes-side requires complexity at
+least $M/2$, and the no-side at most $M/2-e(M)$, where
+$e(M)=\omega(\log M)$ and $e(M)=M^{o(1)}$. For any fixed
+$0<\alpha<1$, eventually $e(M)<M^\alpha$. Since the halting language
+has a short table description by the count above, the projection in
+Theorem~\ref{th:shared} meets these conditions. This uses the
+nonuniform model throughout.
+
+\paragraph{Promise robustness.}
+Suppose a Boolean device answers one for $Q(y)>M/2+M^\alpha$ and
+zero for $Q(y)<M/2-M^\alpha$. Its answer elsewhere may be arbitrary.
+Every reduction of Theorem~\ref{th:shared} for that $\alpha$ works
+with this device.
+In particular no polynomial-size circuit family can solve even this
+promise on all sufficiently large lengths.
+
+Here is a direct consequence of the projection theorem. For each $n$
+choose the first Boolean table outside all circuits of at most
+$\fl{2^n/(100n)}$ gates over AND, OR and NOT with fan-in at most two.
+For large $n$ it exists. Each gate has two references of at most
+$n+1$ bits each and a constant-size label, so fewer than $2^{2^n}$
+circuits of this size need be considered. The finite search is
+computable from $n$. If the promise had polynomial-size circuits,
+substituting the literals of the projection into such a circuit at
+$M=n^s$ would give polynomial-size circuits for the chosen tables.
+This contradicts their defining property. Sections~7 and~8 give
+stronger quantitative bounds by another method.
+
+\paragraph{A common point of confusion.}
+An advice program printing a table is allowed to run for as long as it
+needs. On incorrect advice it may never halt. Requiring a total decoder
+on \emph{all} candidate advice changes the class. For example, a total
+decoder could be run on every candidate advice and every input to
+compute a finite list of possible tables. Section~7 shows that such
+a decoder needs exponential advice for $H_Q$ despite its short table
+program. The nonuniform result also does not turn the halting problem
+into a decidable one. The wiring is advice and the final test itself
+may be undecidable.
+
+\newpage
+\section{Sharp size bounds for the decision bit}
+
+This section and the next adapt the advice arguments of Buhrman,
+Fortnow, Kouck\'y and Loff \cite[Lemma~2]{bfkl} and Loff
+\cite[Sec.~1.2]{loff}. They are independent of the projection theorem.
+We count AND, OR and NOT gates with fan-in at most two, free fanout
+and constants. Set $k=\fl{n/2}$ and
+\[
+ \kappa(n)=\begin{cases}
+ 0 & Q=C,\\
+ K(n) & Q=K ,
+ \end{cases}
+ \qquad N_n=2^{k-\kappa(n)}.
+\]
+Here $K(n)$ is the prefix complexity of the integer in a fixed effective
+encoding. For some fixed integer $a$ and all $j$,
+\begin{equation}\label{eq:count}
+ Q(x)\le n+\kappa(n)+a,\qquad
+ \#\{x\in\bits n: Q(x)\le j\}\le 2^{j-\kappa(n)+a}.
+\end{equation}
+The first inequality follows by giving the bits literally, with a
+shortest program for $n$ first in the prefix case. For plain complexity
+the second follows by program counting. In the prefix case the total
+weight $\sum_{|x|=n}2^{-K(x)}$ is a lower semicomputable semimeasure
+on $n$ by Kraft's inequality. It is $O(2^{-K(n)})$ by the coding
+theorem \cite[Sec.~8]{bedard}, which gives the count.
+
+\begin{lemma}[A finite list of test inputs]\label{lem:hitting}
+Consider a finite computable list of fewer than $2^b$ subsets of
+$\bits n$, each missing at most a fraction $\rho$ of the cube.
+For positive even $r\le 2^n$ with $2^{b+r}\rho^{r/2}\le1$, one can
+compute from $n$, the list and $r$ an ordered tuple of $r$ distinct
+inputs of which more than half belong to each set.
+\end{lemma}
+\begin{proof}
+Choose the tuple uniformly without replacement. For a specified
+$r/2$ positions and any fixed candidate set, the probability of
+missing the set at those positions is at most $\rho^{r/2}$.
+There are at most $2^r$ choices of positions. The union bound gives
+failure probability strictly below one. Search the finite tuples
+exhaustively for the first successful one.
+\end{proof}
+
+A circuit with $s\le2^n$ gates and $O(\log n)$ outputs has an encoding
+of $O(n(s+1)+n\log n)$ bits. A total evaluator of these encodings
+can reject invalid ones. We will use this fact to turn lower bounds
+for total advice into gate lower bounds.
+
+\paragraph{Prior exponential bounds.}
+Loff \cite[Lemmas~1.2.1--1.2.2]{loff} gives advice lower bounds
+for the tests $C(x)\ge n$ and $K(x)\ge n$. Exact numerical circuits
+decide these tests by comparison. With the encoding above, the
+bounds already imply $\Omega(2^n/n)$ gates for numerical $C$ and
+$\Omega(2^n/(n^2(\log n)^2))$ for numerical $K$ in that setting.
+The distinction in Section~8 is the matching order for both conventions
+and a guarantee allowing errors. No first exponential bound is claimed.
+
+\newpage
+\begin{theorem}\label{th:half}
+At every sufficiently large length,
+\[
+                  \size(H_Q\text{ on }\bits n)=\Theta(N_n).
+\]
+For every fixed total decoder there exists $c>0$ such that, for all
+sufficiently large $n$ and every advice string shorter than $c nN_n$
+bits, the decoder makes at least $cN_n$ errors on this decision problem.
+\end{theorem}
+\begin{proof}
+Choose a large fixed integer $A$ and put $r=2^{k-\kappa(n)-A}$,
+$b=\fl{nr/8}$. List all acceptance sets of the algorithm on advice
+of length less than $b$. Keep those missing at most $2^{k+2}$ words.
+Any discarded set makes at least $2^{k+1}$ errors since fewer than
+$2^{k+1}$ words have complexity at most $k$ by plain program counting,
+which applies to both machines.
+
+Apply Lemma~\ref{lem:hitting} with $\rho=2^{k+2-n}$, since
+$b+r+(r/2)(k+2-n)<0$ for large $n$. Every word in the selected
+tuple has a short description. In the plain case give $A$ in
+self-delimiting form, the parity of $n$, and the $(k-A)$-bit index.
+The index length recovers $k$, hence $n$. In the prefix case give
+$A$, a shortest program for $n$, and the $(k-K(n)-A)$-bit index.
+The decoder can obtain the length of the program for $n$ by finding
+the unique halting prefix. This also tells it the required index
+length. Both descriptions cost at most
+\[
+                          k-A+O(\log(A+2)).
+\]
+The decoder is fixed before choosing $A$. Thus for sufficiently large
+fixed $A$ all the tuple members have complexity at most $k$. Every
+retained set misclassifies more than $r/2$ of them. This proves the
+advice claim and hence the gate lower bound by circuit encoding.
+
+For the upper bound, precompute equality tests for every value in
+each of four balanced input blocks. Prefix trees of conjunctions
+cost $O(2^{\cl{n/4}})$ gates in total. For each of the $O(N_n)$ low
+words in \eqref{eq:count}, combine its four indicators. Take their
+disjunction over low words and negate. Since $K(n)=O(\log n)$ the
+precomputation is negligible.
+\end{proof}
+
+The number of forced errors is a tiny fraction of the whole cube.
+Indeed the constant high answer already makes only $O(N_n)$ errors.
+For the promise with additive gap $n^\alpha$ for fixed $0<\alpha<1$,
+replace the missing-set
+bound by $2^{\fl{n/2+n^\alpha}+1}$ and take
+$\log r=\fl{n/2-n^\alpha}-C_0\cl{\log n}$ with $C_0$ sufficiently
+large. Encoding $n$ and both cutoffs explicitly costs $O(\log n)$.
+The same test gives a $2^{n/2-n^\alpha-O(\log n)}$ gate lower bound
+at every sufficiently large length.
+
+\newpage
+\section{Circuits for the numerical complexity function}
+
+\begin{theorem}\label{th:numerical}
+For either complexity convention, computing $Q(x)$ in binary on
+$n$-bit inputs has circuit size $\Theta(2^n/n)$. Moreover, for every
+fixed integer $e\ge0$, there are constants $\eta,c>0$ such that all
+circuits of at most $c2^n/n$ gates estimating the value make errors
+larger than $e$ on at least $\eta 2^n$ inputs at every sufficiently
+large length. The output uses a fixed $O(\log n)$-bit binary field.
+\end{theorem}
+
+\subsection{Lower bound, including errors}
+
+For prefix complexity the comparison threshold below depends on
+$K(n)$. This offsets the cost of a self-delimiting description of
+$n$ in the test tuple. Only the proof needs the value of $K(n)$.
+
+
+Let $t=n+\kappa(n)-a-5$, with $a$ from \eqref{eq:count}. At least
+$31/32$ of the input cube has $Q(x)>t$. For a predictor $P$ write
+\[
+                        A_P=\{x:P(x)>t-e\}.
+\]
+If $A_P$ has density less than $15/16$, at least $1/32$ of all inputs
+satisfy $Q(x)>t$ and $P(x)\le t-e$. On them the error exceeds $e$.
+
+Take $r=2^{n-A}$ with $A$ a sufficiently large fixed integer. Consider
+all predictors coded in fewer than $r$ bits under a fixed total circuit
+evaluator. Apply Lemma~\ref{lem:hitting} to their sets of density at
+least $15/16$, with $b=r$ and $\rho=1/16$. Its numerical condition
+holds with equality. The selected tuple is computable from
+$n,A,\kappa(n)$ and the fixed parameters. As before, give a tuple
+index of length $n-A$ and a self-delimiting code for $A$. For plain
+complexity the index length determines $n$ given $A$. For prefix
+complexity first include a shortest description of $n$. Its length
+gives $\kappa(n)$. Every entry therefore satisfies
+\[
+                 Q(x)\le n-A+\kappa(n)+O(\log(A+2))\le t-2e
+\]
+once $A$ has been chosen sufficiently large. On more than half of the
+tuple, each retained predictor outputs a value greater than $t-e$.
+These are distinct errors larger than $e$ on a fraction at least
+$2^{-A-1}$ of the cube.
+
+For small enough $c$, circuits of size at most $c2^n/n$ have descriptions
+shorter than $r$. Taking $\eta=\min(1/32,2^{-A-1})$ proves the lower
+bound. The constant $\eta$ may be very small and depends on the
+tolerance and reference machine. This argument concerns the entire
+numerical value. Most strings give the same answer to the single
+half-threshold question.
+
+\newpage
+\subsection{Matching upper bound by grouping sparse sets}
+
+We must compute all the output bits within the same gate budget.
+Set $v=n+\kappa(n)+a$ and define the deficit $d=v-Q(x)$. By
+\eqref{eq:count}, $d\ge0$ and the number of words at level $d$ is
+$O(2^{n-d})$. The circuit can depend nonuniformly on the true sets
+of words at every level.
+
+Split the input into row and column indices of lengths $\fl{n/2}$
+and $\cl{n/2}$. Precompute all row and column equality tests, using
+$O(2^{\cl{n/2}})$ gates. All levels $d\ge\cl{\log n}$ together contain
+only $O(2^n/n)$ words. For each such word combine its row and column
+tests, and group the resulting indicators by value using disjunctions.
+
+For a remaining level $d$, partition the columns into groups of
+$D=n2^d$ columns, except possibly the last group. Within each group
+prepare the disjunctions of the column tests for every subset of size
+at most
+\[
+                      h=\fl{n/(64(d+1))}.
+\]
+This dictionary costs $o(2^n/n)$ gates across all levels. Indeed,
+$h\ge n/(128(d+1))$ for large $n$. The binomial theorem applied to
+$(1+h/D)^D$ bounds the number of subsets per group by
+$(\mathrm e D/h)^h$, whose binary logarithm is at most
+\[
+      \frac{n}{64(d+1)}
+        \big(\log(128\mathrm e)+d+\log(d+1)\big)< n/4 .
+\]
+There are $O(2^{\cl{n/2}}\log n)$ groups over all levels, and each
+subset costs at most $h$ gates even without sharing.
+
+In each row, within each group, split the columns that belong to
+level $d$ into subsets of at most $h$ elements. If there are $w$
+such columns, at most $1+w/h$ dictionary entries are needed.
+Combine them by disjunction in that row, conjoin with the row test
+and take a disjunction over rows. For each $d$ this costs
+\[
+ O\left(2^{\cl{n/2}}+\frac{2^n}{n2^d}
+                       +\frac{(d+1)2^{n-d}}{n}\right).
+\]
+The last two terms sum to $O(2^n/n)$ since
+$\sum_{d\ge0}(d+1)2^{-d}<\infty$. The first is negligible even over
+all these levels. Finally the $O(n)$ value indicators produce the
+binary output bits by $O(n\log n)$ more gates. This proves
+Theorem~\ref{th:numerical}. Neither size theorem asserts comparable
+lower bounds for computing the resource-bounded function $KT$.
+
+\newpage
+\appendix
+\section{A binary proof of the parity identity}
+
+Here is a version of the degree reduction in \cite[Sec.~7.3]{rag}
+that avoids extension fields. We need only $O(\log n)$ steps.
+Everything is over $\F$, with products of Boolean variables reduced
+using $x_i^2=x_i$. Every truth table is a multilinear polynomial,
+for instance by summing the indicators of its one-inputs.
+
+For a monomial $x^{[d]}=\prod_{i=1}^d x_i$ of positive degree $d$,
+seek a function $F$ on
+singleton and pair coordinates such that, for every fixed $Y$,
+\begin{equation}\label{eq:step}
+  \deg_x\big(x^{[d]}+F(Y+\mu(x))\big)
+                   \le d-\max(1,\fl{d/7}).
+\end{equation}
+Relabeling variables handles any monomial of degree $d$. If $d<7$
+and positive, use $F(Z)=\prod_{q=1}^d Z_q$ on the singleton entries.
+The leading term cancels under the shift.
+
+Otherwise put $h'=\fl{d/7}$. For each $C\subseteq[d]$ of size less
+than $h'$, choose binary bilinear forms
+\[
+ B_q(v,z)=\sum_{j\in C}\langle v,b_{qj}\rangle z_j,
+ \qquad q\notin C,\quad v\in\F^{h'},\quad z\in\F^C .
+\]
+Require at least $h'$ nonzero values among the $B_q(v,z)$ for every
+pair $v,z$ both nonzero. This is vacuous for empty $C$. Otherwise
+independent uniform vectors $b_{qj}$ work with positive probability.
+For fixed nonzero $v,z$, the values are independent fair bits. Their
+weight $W$ satisfies
+\[
+  \Pr(W<h')\le 5^{h'}\E 5^{-W}
+             =5^{h'}(3/5)^{d-|C|}.
+\]
+There are fewer than $4^{h'}$ pairs and $d-|C|\ge6h'$. Since
+$20(3/5)^6<1$, exhaustive search finds suitable forms for each $C$.
+
+For $q\notin C$, using $Z_{qj}$ for the unordered pair entry, define
+\[
+ \phi_{v,q}(Z)=Z_q+\sum_{j\in C}\langle v,b_{qj}\rangle(Z_{qj}+Z_q),
+ \qquad
+ F_C(Z)=\sum_{v\ne0}\prod_{q\notin C}\phi_{v,q}(Z).
+\]
+Write $z_j=1+x_j$ for $j\in C$. The shift replaces each factor by
+\[
+                \phi_{v,q}(Y)+x_q(1+B_q(v,z)).
+\]
+The next step explains why the sum over $v$ removes the dependence
+of the high-degree terms on the chosen bilinear forms.
+
+\newpage
+\subsection*{The two cancellations}
+
+Expand the shifted product for $v\ne0$. Write $r\subseteq[d]\setminus C$
+for the positions where the unshifted factor $\phi_{v,q}(Y)$ was used.
+If $|r|\ge h'$, the term omits at least $h'$ variables, since only
+those in $C$ appear inside $B_q$. Its degree is already small enough.
+
+Suppose $|r|<h'$. The product of the changed factors is exactly
+$x^{[d]\setminus r}$. If any bit of $C$ is zero, then $z\ne0$ and
+at least $h'$ factors would vanish, of which fewer than $h'$ were
+omitted. If all those bits are one, $z=0$ and the product is just
+the indicated monomial. Either way this product is independent of
+the nonzero $v$.
+
+The remaining product has degree at most $|r|<h'$ in the bits of $v$.
+Its sum over all $v$ vanishes, since every monomial omits a bit.
+Thus its sum over nonzero $v$ is its value at zero. This gives,
+modulo polynomials of degree at most $d-h'$ in $x$,
+\[
+ F_C(Y+\mu(x))\equiv
+       \sum_{\substack{r\subseteq[d]\setminus C\\|r|<h'}}
+                x^{[d]\setminus r}\prod_{q\in r}Y_q .
+\]
+Now let $F(Z)=\sum_{|S|<h'}\sum_{C\subseteq S}F_C(Z)$, with
+$S\subseteq[d]$. For fixed $r,S$ the multiplicity is $2^{|S\setminus r|}$,
+odd exactly when $S\subseteq r$. Since $|r|<h'$, the total parity
+is that of $2^{|r|}$. Only $r=\varnothing$ survives. This proves
+\eqref{eq:step}.
+
+\subsection*{The answers telescope}
+
+For any polynomial $g$, sum the corresponding $F(Z)$ over its
+nonconstant monomials to obtain $P(g,Z)$. Start at $g_0=D$ and set
+\[
+             g_i(x)=g_{i-1}(x)+P(g_{i-1},Y_i+\mu(x)).
+\]
+By monotonicity of the degree bound, a degree bound $d$ becomes
+$d'=d-\max(1,\fl{d/7})$ while positive. Above six,
+$d'-6\le(6/7)(d-6)$. Starting at $n$, at most $\cl{\log_{7/6}n}+6$
+steps suffice to reach a constant. Use this deterministic stopping
+schedule, independent of the data. For fixed earlier vectors the
+whole formal polynomial $g_{i-1}$ is computable. Take
+$A_i(D,Y_{<i},Z)=P(g_{i-1},Z)$ and let $A_p$ be the final constant.
+The first answers are $g_{i-1}(x)+g_i(x)$, so including the last one
+gives $D(x)$. All steps are linear in the initial coefficients, which
+are themselves linear in the truth table. This proves Lemma~\ref{lem:algebra}.
+
+\newpage
+\section*{Scope and sources}
+
+This companion to \cite{original} gives a second derivation of
+polynomial existence. The circuit estimates use a separate argument.
+The research question and proposed directions came from a human
+researcher. OpenAI Codex contributed substantially to proof development,
+exposition and internal checks. This is an unrefereed draft for
+external review. No priority claim is made.
+
+\begin{thebibliography}{10}
+
+\bibitem{original}
+\emph{Polynomial-Length Boolean Projections Can Reverse Kolmogorov
+Complexity Thresholds}. Luke Tonon (Research draft), December 15, 2026.
+
+\bibitem{rag}
+Seyoon Ragavan.
+\emph{Doubly-Efficient 2-Server PIR with Quasi-Polylogarithmic
+Communication}. Section~7.3, especially Lemmas~7.12--7.16 and
+Theorem~7.17. \href{https://hexagonmath.org/pdf/2612.01006v2}{Hexagon
+2612.01006v2}.
+
+\bibitem{bvl}
+Kevin Bogner and Philip Verduyn Lunel.
+\emph{Perfect Classical Conditional Disclosure of Secrets with
+Polynomial Communication and Shared Randomness}. Section~3.
+\href{https://hexagonmath.org/pdf/2612.01087v1}{Hexagon 2612.01087v1}.
+
+\bibitem{aht}
+Eric Allender, Shuichi Hirahara and Harsha Tirumala.
+\emph{Kolmogorov Complexity Characterizes Statistical Zero Knowledge}.
+\href{https://people.cs.rutgers.edu/~allender/papers/aht.pdf}{Author
+manuscript}, Theorems~40 and~42.
+
+\bibitem{abr}
+Eric Allender, John Gouwar, Shuichi Hirahara and Caleb Robelle.
+\emph{Cryptographic Hardness under Projections for Time-Bounded
+Kolmogorov Complexity}.
+\href{https://people.cs.rutgers.edu/~allender/papers/niszkl.pdf}{Author
+manuscript}, Definitions~4 and~5.
+
+\bibitem{simons}
+Eric Allender. \emph{Narrow the Gap in an Impossibility Result}.
+\href{https://wiki.simons.berkeley.edu/lib/exe/fetch.php?media=mc23:91meta-complexity_open-problems.pdf}{Simons Institute open-problem list}, Problem~4, p.~6.
+
+\bibitem{notice}
+Eric Allender.
+\href{https://people.cs.rutgers.edu/~allender/publications/complete_list.html}{List of publications}.
+See the correction notice for \cite{aht} in the 2026 entries.
+
+\bibitem{power}
+Eric Allender, Harry Buhrman, Michal Kouck\'y, Dieter van Melkebeek and
+Detlef Ronneburger.
+\href{https://people.cs.rutgers.edu/~allender/papers/KT.pdf}{\emph{Power
+from Random Strings}}, Definition~15 and Corollary~32.
+
+\bibitem{bfkl}
+Harry Buhrman, Lance Fortnow, Michal Kouck\'y and Bruno Loff.
+\href{https://arxiv.org/pdf/0912.3162}{\emph{Derandomizing from
+Random Strings}}, Section~3, Lemma~2.
+
+\bibitem{loff}
+Bruno Loff.
+\href{https://ir.cwi.nl/pub/22337/22337B.pdf}{\emph{A Medley for
+Computational Complexity}}. PhD thesis, University of Amsterdam,
+2013, Sec.~1.2, pp.~7--9.
+
+\bibitem{bedard}
+Charles Alexandre B\'edard.
+\href{https://arxiv.org/html/2504.18568v1}{\emph{Lecture Notes on
+Algorithmic Information Theory}}, Section~8.
+\end{thebibliography}
+\end{document}

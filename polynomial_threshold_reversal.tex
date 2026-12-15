@@ -1,0 +1,859 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\bits}[1]{\{0,1\}^{#1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{Polynomial-Length Boolean Projections Can Reverse\\
+Kolmogorov Complexity Thresholds}
+\author{Luke Tonon (AI-assisted research draft)}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fixed wiring of input bits, their negations and constants can send
+every low-complexity input strictly above half the output length in
+Kolmogorov complexity and every remaining input strictly below it.
+For all sufficiently large $n$, every output length $m\ge n^{10}$
+suffices. We remark that this result is very unintuitive, but it implies other results that are surprisingly intuitive (some explored in the following paper ``One Query to the Kolmogorov Half Threshold"). The wiring is nonuniform. The proof combines a parity identity from private information retrieval with an entropy calculation and a counting argument. Given $n$ and the input cutoff $k$, the exact count of low-complexity inputs suffices to recover their set.
+We give all steps, including a proof of the parity identity. With a
+larger polynomial degree the gap can exceed $m^\alpha$ on both sides
+for any fixed $0<\alpha<1$.
+\end{abstract}
+
+\section{The question and the answer}
+
+Fix an optimal machine for plain complexity $C$ or prefix-free complexity
+$K$. Write $Q$ for the chosen complexity. A \emph{Boolean projection}
+$f\colon\bits n\to\bits m$ assigns each output position one of
+\[
+             0,\quad 1,\quad x_i,\quad 1-x_i\qquad (1\le i\le n).
+\]
+The wiring may depend arbitrarily on $n,m$ and the prescribed input
+cutoff $k$. It must work simultaneously for every input of length $n$.
+
+\begin{theorem}\label{thm:main}
+For every sufficiently large $n$, every integer $0\le k\le n$, and
+every integer $m\ge n^{10}$, there exists a Boolean projection $f$
+such that, with $\ell=\floor{m/2}$,
+\[
+\begin{aligned}
+ Q(x)\le k &\quad\Longrightarrow\quad Q(f(x))>\ell,\\
+ Q(x)>k    &\quad\Longrightarrow\quad Q(f(x))<\ell .
+\end{aligned}
+\]
+The result holds for either complexity convention.
+\end{theorem}
+
+For $k=\floor{n/2}$ this answers the entropy half-converter question
+with strict separation on both sides. The choice $k=\floor{n/3}$
+works as well. For $k=\floor{tn}$ with $t\in\{1/3,1/2\}$, a separate
+unpublished note \cite{lower} gives the lower bound
+$m\ge(t-o(1))n^2/\log_2 n$. The minimum length remains open.
+Appendix~B gives a sufficient exponent just below $9.168$.
+
+Section~9 gives a characterization for general input predicates.
+Polynomial output length is possible exactly when the sequence of
+truth tables has polynomially bounded Kolmogorov complexity.
+
+\newpage
+\section{Why the entire low set is accessible}
+
+Write $D(x)=1$ for the side of the input partition intended to have
+high-complexity outputs. We will work with all $2^n$ values of $D$ at
+once. A truth table lists these bits in lexicographic input order.
+
+\begin{lemma}[A description by counting]\label{lem:count}
+Let $D(x)=1$ exactly when $Q(x)\le k$. A single partial algorithm recovers
+the whole truth table given $n,k$ and the integer
+$c=|\{x\in\bits n:Q(x)\le k\}|$. The last parameter fits in $k+1$ bits.
+\end{lemma}
+\begin{proof}
+There are $2^{k+1}-1$ binary programs of length at most $k$. Simulate
+them in parallel, adding each new $n$-bit output to a set. Stop as soon
+as the set contains $c$ distinct elements, including immediately if
+$c=0$. Every element found belongs to the low set. The supplied
+cardinality certifies that all of them have now appeared.
+\end{proof}
+
+The integer $c$ is supplied literally. Computing it from $n,k$ would
+be a different task. The simulation has no time bound, and on incorrect
+advice it may run forever. Both features are allowed in a description
+for unrestricted Kolmogorov complexity.
+
+\begin{theorem}[General form]\label{thm:general}
+Fix a partial algorithm and a constant $a$. Suppose that on input $n$
+and some advice string of length at most $an$ the algorithm produces
+a truth table $D$. For all sufficiently large $n$ and all $m\ge n^{10}$,
+a Boolean projection sends $D^{-1}(1)$ strictly above $\floor{m/2}$ in
+$Q$ and $D^{-1}(0)$ strictly below it. The bound on $n$ is uniform in
+the advice and the table.
+\end{theorem}
+
+Lemma~\ref{lem:count} implies Theorem~\ref{thm:main} from this result,
+since $k$ and $c$ together use $O(n)$ bits. Here is the strategy.
+
+\begin{enumerate}
+\item Choose a random projection producing a short block. For a fixed
+$x$, its distribution has one of two entropies, selected by $D(x)$.
+The larger entropy exceeds the smaller by at least an inverse polynomial.
+\item Concatenate independent blocks. When $D(x)=1$, typical individual
+outcomes are so unlikely that all short programs together cover very
+little probability. When $D(x)=0$, typical outcomes occupy a small
+list. A short program can reconstruct that list and give an index.
+\item Make the error probability for each input smaller than $2^{-n}$.
+Then one fixed choice of the wiring works for all inputs. Zeros at the
+end place the complexity threshold where it is needed.
+\end{enumerate}
+
+All logarithms below have base two except $\ln$. Sums of bits are in
+$\F$ unless we are counting them. All random choices describe the
+selection of the projection. Evaluating the selected projection uses
+no randomness.
+
+\newpage
+\section{How to fix one answer without knowing the input}
+
+Let $H=n+\binom n2$. The vector $\mu(x)\in\F^H$ lists every $x_j$
+and every $x_jx_k$ with $j<k$. The following form of a private
+information retrieval identity is the algebraic ingredient. It follows
+the recursion of Ragavan \cite[Sec.~7.3]{rag}, with a modified
+degree estimate proved in Appendix~\ref{app:identity}.
+
+\begin{lemma}[Parity identity]\label{lem:pir}
+There are $R\ge1$ with $R\le\log_{11/9} n+O(1)$ and deterministic
+functions $A_i$ with the following property. Put $p=R+1$. For
+\emph{every} table $D$, input $x$ and sequence $Y=(Y_1,\ldots,Y_R)$
+of $H$-bit vectors, the bits
+\begin{align*}
+ a_i &= A_i(D,Y_1,\ldots,Y_{i-1},Y_i+\mu(x))
+                   && (1\le i\le R),\\
+ a_p &= A_p(D,Y_1,\ldots,Y_R)
+\end{align*}
+satisfy $\sum_{i=1}^p a_i=D(x)$ in $\F$. All the functions and $R$
+are computable uniformly from the length and the displayed arguments.
+\end{lemma}
+
+The order of the arguments matters. Answer $i$ sees only the earlier
+vectors and one shifted vector. We can therefore arrange to know
+\emph{any one} answer in advance. The experiment below adapts the cycle
+construction of Bogner and Verduyn Lunel \cite[Sec.~3]{bvl}. Our vector
+$w$ records the differences of consecutive cycle labels.
+
+\paragraph{Choose a hidden position.}
+Draw $J$ uniformly from $\{1,\ldots,p\}$ and draw $R$ independent
+uniform vectors $U_i\in\F^H$, independently of $J$. Set
+\[
+ Y_i=\begin{cases}
+ U_i+\mu(x)& i=J,\\
+ U_i & i\ne J .
+ \end{cases}
+\]
+If $J=p$, every vector is unchanged. For each fixed $x$, the sequence
+$Y$ is uniform even after conditioning on $J$, because translation is
+a bijection. Thus $Y$ reveals no information about $J$.
+
+\paragraph{Force a disagreement.}
+If $J\le R$, the shifted argument of $A_J$ is $U_J$, since the two
+copies of $\mu(x)$ cancel. All earlier arguments are unshifted.
+If $J=p$, the last answer sees just $U_1,\ldots,U_R$. Either way,
+$a_J$ is fixed independently of the input. Choose $w\in\F^p$ uniformly
+subject to
+\[
+                \sum_{i=1}^p w_i=0,\qquad w_J\ne a_J .
+\]
+There are $2^{p-2}$ choices. We will output the first $p-1$ bits of $w$
+as constants. Even parity recovers the last bit. The remaining task
+is to encode $Y$ through legal output positions without disclosing
+anything more about $J$ than the pair $(Y,w)$ already does.
+
+For example, suppose $p=3$ and the fixed answer vector for given
+$x,Y$ is $a=(1,0,0)$. The four even vectors $000,011,101,110$
+disagree with it in $1,3,1,1$ places respectively. The choice $011$
+can occur for any $J$, while $000$ requires $J=1$. This difference
+in the number of possible choices will determine the probabilities
+in Section~5.
+
+\newpage
+\section{Encoding a quadratic expression with literal outputs}
+
+The vectors $Y_i$ contain products such as $x_jx_k$. Simply outputting
+these products would violate the projection rule. We give the same
+four output positions to every coordinate of every vector, including
+the coordinates that are constant.
+
+\begin{lemma}\label{lem:gadget}
+Let $a,b$ each be an input bit or a constant and let $c$ be a fixed
+bit. With independent fair bits $r,s,t$, form
+\[
+ (z_1,z_2,z_3,z_4)=(a+r,\ b+s,\ sa+t,\ rb+rs+c+t).
+\]
+Once $r,s,t$ are fixed, each position is a constant or a literal.
+For any fixed input, the first three positions are uniformly distributed
+on $\F^3$, and
+\[
+                      z_1z_2+z_3+z_4=ab+c .
+\]
+\end{lemma}
+\begin{proof}
+The multipliers of $a$ and $b$ in the last two positions are fixed
+bits. For example, $sa+t$ is $t$ when $s=0$ and $a+t$ when $s=1$.
+Given $a,b$, the first three positions recover the random bits in
+order as $r=z_1+a$, $s=z_2+b$, $t=z_3+sa$. This bijection proves
+uniformity. Expanding $(a+r)(b+s)$ proves the displayed identity.
+\end{proof}
+
+Use $c$ equal to the corresponding bit of $U_i$. In the active vector
+$i=J$, take $(a,b)=(x_j,1)$ for a singleton and $(a,b)=(x_j,x_k)$ for a
+pair. Everywhere else take $a=b=0$. Use fresh independent $r,s,t$ for
+each coordinate. Together with the $p-1$ bits from Section~3 this gives
+a block of length
+\[
+                           L=4RH+p-1 .
+\]
+For fixed $x$, a block is in bijection on its support with the triple
+$(Y,w,V)$, where $V$ collects the first three positions of every
+four-bit group. Indeed the lemma recovers $Y$ and determines each
+fourth position from $Y$ and $V$. Conditional on all the earlier
+choices, $V$ is uniform on $3RH$ bits. In particular it is independent
+of $(J,Y,w)$.
+
+\paragraph{Where is the computation?}
+The multiplication $z_1z_2$ is used in the analysis of a completed
+output. Each actual output position reads at most one input bit.
+The truth table $D$ and the selected answer are used when choosing
+constants, before the input is supplied. The other answers may depend
+on $x$, but none of them needs to be evaluated by the wiring.
+
+\newpage
+\section{The entropy difference}
+
+For a discrete variable $Z$, the self-information of an outcome $z$
+of positive probability is $-\log\Prb[Z=z]$. Its expectation is the
+Shannon entropy. In this section the input $x$ is fixed and the
+wiring is random.
+
+\begin{lemma}\label{lem:entropy}
+The block has entropy $H_b$ depending only on $n$ and $b=D(x)$.
+Its self-information lies in $[L-1,L-1+\log p]$. Moreover
+\[
+ L-1\le H_b\le L,\qquad
+ H_1-H_0\ \ge\ \delta,\qquad
+ \delta=\frac{1}{2^{p-2}p(p-1)} .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $Y$. This fixes $a=(a_1,\ldots,a_p)$, while $J$ remains uniform.
+An even vector $w$ could have arisen from exactly the
+$d=\wt(w+a)$ positions at which it disagrees with $a$. Each such
+position gives it conditional probability $2^{-(p-2)}$, so
+\[
+          \Prb[w\mid Y]=\frac{d}{p\,2^{p-2}} .
+\]
+Translation by $a$ bijects even vectors with vectors of parity $b$.
+Consequently there are $\binom p d$ choices with weight of disagreement
+$d$ if $d\equiv b\pmod 2$, and none otherwise. Weight zero receives no
+mass. The uniform $Y,V$ contribute $4RH$ bits. The block probability
+and its self-information are thus
+\[
+             2^{1-L}\frac d p,\qquad L-1+\log(p/d).
+\]
+This proves the range, and entropy never exceeds the bit length.
+For either parity $b$, define the mean by the formula
+\[
+ H_b=L-1+\log p-\frac{1}{p2^{p-2}}
+ \sum_{\substack{1\le d\le p\\d\equiv b\pmod 2}}\binom p d d\log d .
+\]
+This definition also covers a table missing one of the two classes.
+Taking the difference gives
+\[
+ H_1-H_0=\frac{1}{p2^{p-2}}
+         \sum_{d=1}^p(-1)^d\binom p d d\log d .
+\]
+To see the sign, integrate $u^t$ over $0\le t\le d-1$ and $0<u<1$
+in both orders to obtain
+$\ln d=\int_0^1(1-u^{d-1})/(-\ln u)\dd u$.
+Differentiating the binomial expansion of $(1-u)^p$ and using $p\ge2$
+now gives
+\[
+ H_1-H_0
+ =\frac{1}{2^{p-2}\ln 2}
+   \int_0^1\frac{(1-u)^{p-1}}{-\ln u}\dd u
+ \ \ge\ \frac{1}{2^{p-2}\ln 2}
+   \int_0^1 u(1-u)^{p-2}\dd u .
+\]
+Here $-\ln u\le (1-u)/u$. The last integral is $1/[p(p-1)]$,
+which proves the bound.
+\end{proof}
+
+For $p=2$ and fixed $Y$, an even answer vector forces the opposite even
+vector. An odd answer vector permits either even vector with equal
+probability. This is a full bit of difference in the required direction.
+
+\newpage
+\section{From entropy to one deterministic projection}
+
+We prove Theorem~\ref{thm:general}. Shannon entropy is an average over
+choices of the wiring. The desired assertion concerns the complexity
+of each individual output of a single wiring. Two steps connect them.
+
+\subsection{Repeat the experiment and choose the output length}
+
+For the requested $m$ and $\ell=\floor{m/2}$, set
+\[
+ T=\left\lceil\frac{m}{H_0+H_1}\right\rceil,\qquad
+ A=T(H_0+H_1)/2,\qquad B=\floor{T\delta/16}.
+\]
+Use $T$ independent blocks with the same table $D$ and input $x$.
+Append $m-TL$ zeros. The size estimates below show that the blocks fit
+and that, uniformly over $m\ge n^{10}$ as $n$ grows,
+\begin{equation}\label{eq:slack}
+ 0\le A-\ell\le L+1\le T\delta/8,\qquad
+ \frac{T\delta^2}{p^2(n+\log(m+1))}\longrightarrow\infty .
+\end{equation}
+In particular $B$ grows faster than $n+\log(m+1)$, and $B<\ell/2$
+for large $n$ since $\delta\le1$ and $TL\le m$.
+
+For fixed $x$, let $P_x(y)$ be the probability of the final string $y$
+and let $S=-\log P_x(y)$ for the sampled output. Concatenation is
+injective on tuples of blocks, and the zeros are fixed. Thus $S$ is
+the sum of $T$ independent self-informations with mean $TH_{D(x)}$
+in total. Call an outcome typical if
+\[
+                   |S-TH_{D(x)}|\le T\delta/4 .
+\]
+By Lemma~\ref{lem:entropy} each summand lies in an interval of width
+$\log p\le p$. Therefore
+\[
+ \Prb[\text{atypical}]\le 2\exp\big(-T\delta^2/(8p^2)\big).
+\]
+Indeed, for a summand $Z$, the second derivative of
+$\ln\E e^{s(Z-\E Z)}$ is a variance under probabilities proportional
+to $e^{sZ}$. It is at most $p^2/4$, by measuring squared distance
+from the midpoint of the interval. The value and first derivative
+at zero vanish. Integration bounds this log moment by $s^2p^2/8$.
+Multiply the moment bounds and use Markov's inequality with
+$s=\pm\delta/p^2$ for the two tails.
+
+The means lie on opposite sides of $A$, each at distance at least
+$T\delta/2$. Allowing for the typical deviation and rounding in
+\eqref{eq:slack}, we obtain
+\begin{equation}\label{eq:typical}
+\begin{array}{lll}
+ D(x)=1 &\Longrightarrow & S\ge\ell+2B,\\
+ D(x)=0 &\Longrightarrow & S\le\ell-2B
+\end{array}
+\qquad\text{on typical outcomes.}
+\end{equation}
+
+\newpage
+\subsection{Count descriptions on the two sides}
+
+\paragraph{When $D(x)=1$.}
+Every typical output has probability at most $2^{-\ell-2B}$.
+There are fewer than $2^{\ell+B+1}$ binary programs of length at most
+$\ell+B$. Thus the probability of a typical output with $Q(y)\le\ell+B$
+is at most $2^{1-B}$. This estimate needs no procedure to detect short
+descriptions.
+
+\paragraph{When $D(x)=0$.}
+Every typical output belongs to the list
+\[
+               \mathcal S_x=\{y\in\bits m:P_x(y)\ge2^{-(\ell-2B)}\}.
+\]
+The list has at most $2^{\ell-2B}$ members, since the probabilities sum
+to one. Cardinality alone would be insufficient to describe a member
+of an arbitrary list. Here a decoder can reconstruct the whole list.
+
+Give the decoder $n,m,T,B$, the input $x$, and the advice from
+Theorem~\ref{thm:general} with its length. Recover $D$. Now enumerate
+the finitely many random choices of the block construction, using their
+exact rational probabilities. This determines $P_x$ by finite summation
+and hence $\mathcal S_x$ in lexicographic order. The comparison uses a
+rational threshold. Neither the real entropies nor any test of
+Kolmogorov complexity is needed in this enumeration.
+
+Supply the zero-based index of $y$ in exactly $\ell-2B$ bits. The
+integer fields have self-delimiting encodings, and all remaining lengths
+are determined by them. This gives a prefix-free description, which
+can also be used with a plain decoder. Optimality of the reference
+machine gives
+\[
+              Q(y)\le \ell-2B+O(n+\log(m+1))<\ell-B .
+\]
+In particular we never describe which wiring was chosen. For the
+Kolmogorov predicate the decoder simulates the fixed reference machine
+in Lemma~\ref{lem:count} with the supplied true count. This is an
+ordinary partial algorithm even when the reference machine is also
+used to measure the output complexity.
+
+\paragraph{One choice for all inputs.}
+For each $x$, the probability of failing the corresponding strict
+inequality with margin $B$ is at most
+\[
+              2\exp\big(-T\delta^2/(8p^2)\big)+2^{1-B}.
+\]
+By \eqref{eq:slack}, even after multiplying by $2^n$ the bound tends
+to zero. The union bound requires no independence between different
+inputs. Hence there is a single choice of all constants and literals
+that works everywhere. Fix that choice permanently.
+
+\newpage
+\subsection{Checking the length estimates}
+
+By Lemma~\ref{lem:pir}, $p\le\log_{11/9}n+O(1)$. Define
+\[
+       \gamma=\frac{\ln 4}{\ln(11/9)}<7 .
+\]
+The strict inequality follows from $11^7>4\cdot9^7$.
+In particular $4^p=O(n^\gamma)$. From the definitions of $L$ and
+$\delta$ we have
+\[
+ L=O(n^2\log n),\qquad
+ \delta^{-1}=O(2^p p^2),\qquad
+ Lp^2\delta^{-2}=O(n^{2+\gamma}(\log n)^7).
+\]
+Since $L-1\le H_b\le L$,
+\[
+ \frac m{2L}\le T\le\frac m{2(L-1)}+1,\qquad
+                  0\le A-\ell\le L+1 .
+\]
+For $L\ge3$ the upper bound gives $TL\le 3m/4+L\le m$ for large $n$.
+Also $L^2\delta^{-1}=O(n^{4+\gamma/2}(\log n)^4)=o(n^{10})$,
+so $T\delta/8\ge L+1$ eventually. Finally,
+\[
+ \frac{T\delta^2}{p^2(n+\log(m+1))}
+ \ \ge\ \frac{m}{2Lp^2\delta^{-2}(n+\log(m+1))}.
+\]
+The function $m/(n+\log(m+1))$ increases for $m\ge1$.
+At $m=n^{10}$ it is of order $n^9$, and $2+\gamma<9$. This proves
+\eqref{eq:slack} for every $m\ge n^{10}$ and completes the proof of
+Theorem~\ref{thm:general}, subject only to Lemma~\ref{lem:pir}.
+
+\section{What the construction leaves open}
+
+The estimate $n^{10}$ is a convenient sufficient length. The same proof
+works for $m\ge n^{3+\gamma+\eps}$ for each fixed $\eps>0$, with
+$3+\gamma\approx9.9083$. For each fixed small $n$, taking $m$ large
+also makes the blocks fit and the error bound tend to zero. Thus the
+finitely many exceptional lengths can be accommodated in a polynomially
+bounded sequence.
+
+The proof achieves an absolute margin $B$ on both sides. Its ratio to
+$m$ is $O(\delta/L)$, which goes to zero. This is consistent with the
+earlier impossibility for a fixed positive relative gap \cite{gap}. The existence
+proof is nonuniform twice over. The input count need not be computable
+from $n$, and the union bound does not give an algorithm selecting the
+successful wiring. The lower bound for short projections still leaves
+open whether the true predicates admit output length $O(n^2)$.
+Appendix~B gives a smaller sufficient exponent.
+
+\newpage
+\section{Power gaps and a prescribed arrangement of wires}
+
+The same proof yields much larger absolute gaps if the polynomial
+degree may depend on the desired gap. It also permits the special
+arrangement of output positions discussed by Allender, Hirahara and
+Tirumala \cite[Theorem~40]{aht}.
+
+\begin{corollary}\label{cor:power}
+Under the hypotheses of Theorem~\ref{thm:general}, fix
+$0<\alpha<\beta<1$. For some integer $s$ and all sufficiently large
+$n$, there is a projection of length $M=n^s$ such that
+\[
+ \begin{aligned}
+ D(x)=1&\ \Longrightarrow\ Q(f(x))>M/2+M^\alpha,\\
+ D(x)=0&\ \Longrightarrow\ Q(f(x))<M/2-M^\alpha .
+ \end{aligned}
+\]
+It may be chosen in the form
+$f(x)=y_n g_1(x_1)\cdots g_n(x_n)$, where $|y_n|\ge M-M^\beta$
+and the $n$ blocks have equal length. For each length the prefix is
+fixed independently of $x$.
+\end{corollary}
+\begin{proof}
+Choose $s$ so that $s\beta>10$ and $s(\beta-\alpha)>6$. Use the
+previous experiment with $m$ the largest integer at most $M^\beta$
+of the same parity as $M$. By Section~6.3,
+$L/\delta=O(n^{2+\gamma/2}(\log n)^3)=o(n^6)$. Hence
+$B=\floor{T\delta/16}$ grows faster than $M^\alpha$, since
+$T\ge m/(2L)$ and $m/n^6$ grows faster than $M^\alpha$.
+
+Before fixing any randomness, add $(M-m)/2$ independent fair constant
+bits and the same number of zeros. Each self-information increases by
+exactly $(M-m)/2$, just like the integer threshold. The list decoder
+also receives $m,M$ at cost $O(\log M)$. Thus the probability estimates
+and the union bound apply with the same $B$.
+
+In Lemma~\ref{lem:gadget} the first and third positions can depend only
+on the first factor, and the second and fourth only on the second
+factor. Assign these positions by the potential factors in the active
+case, even in inactive rows. For each $x_j$ there are two such positions
+for its singleton and two for each of its $n-1$ pairs per vector.
+Group the $2nRT$ positions per input bit in increasing order of
+the bit index, with the unassigned positions first. Preserve the
+original order within each group. This permutation is computable from
+the length parameters alone. The variable blocks total at most
+$m\le M^\beta$ positions.
+\end{proof}
+
+Every computably enumerable language satisfies the advice hypothesis
+by supplying its length-$n$ count in $n+1$ bits. This includes decidable
+predicates such as the bounded computation test $KT(x)\le n/3$.
+The corollary gives the projection conclusion in that example without
+a class membership assumption. It makes no assertion about efficient
+sampling or membership in a zero-knowledge class.
+
+The proof of Theorem~42 in the cited manuscript uses the same exponent
+for the gap and the bound on the variable suffix. Here $\beta>\alpha$,
+and a single block can exceed the gap in length. Allender's publication
+list \cite{notice} flags an error in that proof. We use neither
+Theorem~40 nor Theorem~42 as a premise.
+
+\newpage
+\section{Which predicates admit polynomial-length projections?}
+
+Let $D_n$ be any sequence of Boolean functions, one on each input
+length, and let $\operatorname{tab}(D_n)$ be the $2^n$-bit truth
+table. No uniformity assumption is imposed on this sequence.
+
+\begin{theorem}\label{thm:iff}
+The following statements are equivalent, with all asymptotic
+requirements understood for sufficiently large $n$.
+\begin{enumerate}
+\item $Q(\operatorname{tab}(D_n))\le n^{O(1)}$.
+\item Some polynomially bounded output lengths admit nonuniform
+Boolean projections taking the ones of $D_n$ above half the output
+length in $Q$ and its zeros at or below half.
+\item For every fixed $0<\alpha<\beta<1$, there is a sequence of
+polynomially bounded lengths and projections satisfying both strict
+power gaps and the block layout of Corollary~\ref{cor:power}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $1\Rightarrow3$, supply a program of length at most $n^c$ producing
+the table, for a fixed $c\ge1$. The random experiment is unchanged.
+The list decoder in Section~6.2 now costs
+$\ell-2B+O(n^c+\log(m+1))$ bits. In Corollary~\ref{cor:power}, choose
+$s$ large enough that $s\beta>\max(10,c+6)$ and
+$s(\beta-\alpha)>6$. Then $B$ grows faster than both $n^c$ and
+$M^\alpha$. All the other estimates still apply. The implication
+$3\Rightarrow2$ follows by discarding the extra requirements.
+
+For $2\Rightarrow1$, encode the wiring in
+$m\ceil{\log(2n+2)}$ bits. Also give $n,m$ and the number of $m$-bit
+strings of complexity at most $\ell=\floor{m/2}$. This count takes
+at most $\ell+1$ bits. As in Lemma~\ref{lem:count}, enumerate those
+strings until the supplied count is reached. Loop over all inputs
+in order, outputting zero exactly when the wired output occurs in
+the enumerated set. This describes the entire table using
+$O(m\log(n+1)+\log(m+1))$ bits, polynomial in $n$.
+\end{proof}
+
+For instance, given the code of an enumerator and the length-$n$
+count of distinct strings it will eventually enumerate, the decoder
+can fill the whole table. This works even if those strings have no
+useful shared coordinate pattern. Conversely, for a uniformly random
+truth table, a description of length $n^c$ occurs with probability
+at most $2^{n^c+1-2^n}$ for each fixed positive integer $c$.
+
+Thus the number of overlapping families inside a predicate cannot
+by itself rule out polynomial output. Even if membership in the
+true low set has no computable uniform test, its whole truth
+table has a short description at each length. What remains costly
+is realizing the separation with few output positions.
+
+\newpage
+\appendix
+\section{Proof of the parity identity}\label{app:identity}
+
+This appendix gives the algebra behind Lemma~\ref{lem:pir}. Following
+Ragavan's degree reduction \cite[Sec.~7.3]{rag}, we lower the degree
+of the unresolved part of a Boolean function at each step. The version
+here uses singleton coordinates as well as pairs, and uses a binary
+linear code and field multiplication to obtain the factor $9/11$.
+
+Every Boolean function on $n$ bits has a multilinear polynomial over
+$\F$. For example, sum the indicators of the inputs where it is one,
+using a factor $x_j$ or $1+x_j$ to test a bit. We use $x_j^2=x_j$
+throughout. Write $x^S=\prod_{j\in S}x_j$ and $[d]=\{1,\ldots,d\}$.
+
+\subsection{The goal for one monomial}
+
+Given a monomial $x^{[d]}$ of degree $d\ge1$, we seek a function
+$F$ on singleton and pair coordinates such that, for every fixed $Y$,
+\begin{equation}\label{eq:degree}
+ \deg_x\big(x^{[d]}+F(Y+\mu(x))\big)
+              \le d-\max(1,\floor{2d/11}) .
+\end{equation}
+Relabeling the variables handles any support of size $d$.
+For $1\le d\le5$, take $F(Z)=\prod_{q=1}^d Z_q$, where $Z_q$
+denotes the singleton entry. After the shift, the leading product
+cancels and every other term omits a variable.
+
+Now let $d\ge6$ and $h=\floor{2d/11}$. We must cancel all terms
+missing fewer than $h$ variables. Fix a set $C\subseteq[d]$ with
+$|C|<h$ and let $N=d-|C|\ge9h/2$.
+
+\begin{lemma}\label{lem:code}
+There is a binary linear map $E\colon\F^h\to\F^N$ such that every
+nonzero vector has an image of Hamming weight at least $h$.
+\end{lemma}
+\begin{proof}
+Choose a matrix with independent fair entries. For a fixed nonzero
+input, the weight $W$ of its image is binomial with parameters
+$N,1/2$. By Markov's inequality,
+\[
+             \Prb[W<h]\le3^h\E 3^{-W}=3^h(2/3)^N.
+\]
+Summing over fewer than $2^h$ nonzero inputs gives an upper bound
+$[6(2/3)^{9/2}]^h<1$. Choose the first successful matrix by exhaustive
+search.
+\end{proof}
+
+Identify $\F^h$ with the field $F_h$ of $2^h$ elements in a fixed
+binary basis. To recall existence, the roots of $X^{2^h}-X$ in a
+splitting field are distinct and closed under addition, multiplication
+and nonzero inversion. They form a field of the required size.
+A multiplication table in binary coordinates can be found by finite
+search. For each fixed $z$, the map $v\mapsto vz$ is binary linear,
+and $vz\ne0$ whenever $v,z\ne0$.
+
+\newpage
+\subsection{Making the omitted variables predictable}
+
+Assign distinct basis vectors $e_j$ to the positions $j\in C$ and put
+\[
+                    z_C(x)=\sum_{j\in C}(1+x_j)e_j .
+\]
+This is zero exactly when all the bits in $C$ are one. Index the $N$
+coordinates of $E$ by $q\notin C$. For $v\in F_h$ put
+$\beta_{qj}(v)=E(ve_j)_q$. Using the pair entry $Z_{qj}$, define
+\[
+ \phi_{v,q}(Z)= Z_q+\sum_{j\in C}\beta_{qj}(v)(Z_{qj}+Z_q),
+ \qquad
+ F_C(Z)=\sum_{v\in F_h\setminus\{0\}}\ \prod_{q\notin C}\phi_{v,q}(Z).
+\]
+The choice of $C$ in $\phi$ is understood. Each $\phi$ is linear in
+$Z$, and its coefficients are affine in the $h$ bits of $v$. Its
+change on shifting $Y$ is
+\[
+ \phi_{v,q}(Y+\mu(x))+\phi_{v,q}(Y)
+                    =x_q\big(1+E(vz_C(x))_q\big).
+\]
+Expand the product in $F_C(Y+\mu(x))$. Let $r\subseteq[d]\setminus C$
+be the positions where the expansion uses the unshifted factor
+$\phi_{v,q}(Y)$. At all other positions it uses the displayed change.
+
+\paragraph{If $|r|\ge h$.}
+None of the variables indexed by $r$ occurs in the term. Indeed the
+code expression depends only on bits in $C$. Thus this term has degree
+at most $d-h$ and can be set aside.
+
+\paragraph{If $|r|<h$.}
+For every $v\ne0$ the product of the changed factors equals
+$x^{[d]\setminus r}$. If some bit in $C$ is zero, then $vz_C(x)\ne0$,
+so at least $h$ parentheses vanish by Lemma~\ref{lem:code}. Fewer
+than $h$ were omitted, leaving a zero factor. If all bits in $C$ are
+one, all parentheses equal one and the product has the claimed value.
+This also handles $C=\varnothing$.
+
+The changed product is now independent of $v$. The unshifted product
+$\prod_{q\in r}\phi_{v,q}(Y)$ has degree at most $|r|<h$ in $v$.
+Its sum over all $2^h$ values vanishes in $\F$, since every monomial
+omits at least one bit and pairs off along that bit. Hence its sum
+over \emph{nonzero} $v$ equals its value at zero, namely
+$\prod_{q\in r}Y_q$. Writing $\equiv$ for equality up to a polynomial
+of degree at most $d-h$ in $x$, we have proved
+\begin{equation}\label{eq:expansion}
+ F_C(Y+\mu(x))\equiv
+    \sum_{\substack{r\subseteq[d]\setminus C\\|r|<h}}
+                    x^{[d]\setminus r}\prod_{q\in r}Y_q .
+\end{equation}
+Crucially, the term indexed by $r$ is the same for every $C$
+disjoint from $r$.
+
+\newpage
+\subsection{Cancel all the unwanted terms}
+
+Sum over two nested sets in $\F$. We use
+\[
+              F(Z)=\sum_{\substack{S\subseteq[d]\\|S|<h}}
+                         \ \sum_{C\subseteq S}F_C(Z).
+\]
+For a fixed $r$ in \eqref{eq:expansion} and a fixed $S$, precisely
+$2^{|S\setminus r|}$ choices of $C\subseteq S$ avoid $r$. This count
+is odd exactly when $S\subseteq r$. As $|r|<h$, all $2^{|r|}$ subsets
+of $r$ occur as $S$. The resulting count is odd only for
+$r=\varnothing$. Thus the one surviving term of high degree is
+$x^{[d]}$ itself. This proves \eqref{eq:degree}.
+
+For example, when $h=2$ the sum is $F_\varnothing$ plus
+$\sum_{j=1}^d(F_\varnothing+F_{\{j\}})$. Each parenthesis cancels
+the leading monomial and the terms missing one variable other than
+$x_j$. What it leaves at high degree is precisely the term missing
+$x_j$. Summing the parentheses cancels all the one-variable omissions
+in the initial $F_\varnothing$.
+
+\subsection{Pass from a monomial to the whole truth table}
+
+For a polynomial $g$, sum the functions $F$ obtained for its nonconstant
+monomials, each on its own support. Call the resulting function of $Z$
+$P(g,Z)$. Given $Y$, set
+\[
+               g_Y(x)=g(x)+P(g,Y+\mu(x)).
+\]
+If $g$ has degree at most $d\ge1$, then $g_Y$ has degree at most
+$d-\max(1,\floor{2d/11})$, by \eqref{eq:degree} and monotonicity of
+this bound in $d$. Constants can be carried along unchanged.
+
+Start with $g_0=D$ and let $g_i=(g_{i-1})_{Y_i}$.
+Apply the same degree bound starting from $n$ until it reaches zero,
+and call the number of steps $R$. For $d\ge6$ the next bound $d'$
+satisfies
+\[
+          d'-5=\ceil{9d/11}-5\le(9/11)(d-5).
+\]
+Here rounding up a multiple of $1/11$ adds at most $10/11$.
+After at most $\ceil{\log_{11/9}n}$ steps the degree is at most five,
+and at most five more steps suffice. In particular $g_R$ is constant
+as a function of $x$ for every sequence $Y$.
+
+Define $A_i(D,Y_1,\ldots,Y_{i-1},Z)=P(g_{i-1},Z)$ for $i\le R$.
+Define $A_{R+1}$ to be the value of $g_R$. Each $g_{i-1}$ can be
+computed as a whole polynomial from $D$ and the earlier vectors.
+The first $R$ answers therefore satisfy
+\[
+                a_i=g_{i-1}(x)+g_i(x).
+\]
+Adding these identities cancels every intermediate polynomial.
+Adding the last answer cancels $g_R(x)$ as well, leaving exactly
+$D(x)$. This proves Lemma~\ref{lem:pir} and finishes the construction.
+
+\newpage
+\section{An optional improvement using cubic monomials}
+
+Here we record a smaller sufficient exponent for the unrestricted
+layout in Theorem~\ref{thm:general}. Include all triple monomials
+in $\mu$, giving $H=n+\binom n2+\binom n3$. In Appendix~A take
+$h=\floor{4d/17}$ for $d\ge5$. Use the elementary singletons for
+$d\le4$. Again take $|C|<h$, so $N=d-|C|\ge13h/4$.
+
+Replace the binary code by a binary linear map from the field of
+$2^{2h}$ elements to $(\F^2)^N$ with at least $h$ nonzero pairs for
+every nonzero input. For a random binary matrix and fixed nonzero
+input the number $W$ of nonzero pairs is binomial with parameters
+$N,3/4$. Bounding $\Prb[W<h]$ using $7^{-W}$, the union bound gives
+\[
+            4^h7^h(5/14)^N\le[28(5/14)^{13/4}]^h<1 .
+\]
+Use $2h$ bits for $v$ and define $z_C$ as before. For the $q$th pair
+$(u_1,u_2)$ of $E(vz_C(x))$ use the change
+$x_q(1+u_1)(1+u_2)$. This polynomial has degree at most three in $x$,
+with coefficients of degree at most two in $v$. Replacing each
+multilinear monomial by its coordinate of $Z$ defines a linear form
+$\phi_{v,q}(Z)$ with the desired change and $\phi_{0,q}(Z)=Z_q$.
+Any nonzero pair makes the factor vanish. For $|r|<h$ the unshifted
+product has degree at most $2|r|<2h$ in $v$. These are precisely the
+two facts needed for \eqref{eq:expansion}. Cancellation and recursion
+give $R\le\log_{17/13}n+O(1)$, using $d'-4\le(13/17)(d-4)$.
+
+To encode $abc+e$, first apply Lemma~\ref{lem:gadget} formally with
+factors $ab,c$ and offset $e$. The first and third positions may still
+involve $ab$. Encode each of these two positions separately by the same
+lemma, using fresh bits, and use zero factors for a constant position.
+The result has ten literal or constant positions. Decoding both inner
+groups recovers the outer positions. Thus the ten bits are in bijection
+with the encoded value and the first three positions of each of the
+three groups. These nine positions are independent fair bits by
+conditional uniformity. Take factors equal to one for lower degrees,
+and zero factors for inactive rows.
+
+Thus $L=10RH+p-1=O(n^3\log n)$, with the same self-information
+formula and $\delta$. Putting $\gamma'=\ln4/\ln(17/13)$ gives
+$Lp^2\delta^{-2}=O(n^{3+\gamma'}(\log n)^7)$ and
+$L^2\delta^{-1}=O(n^{6+\gamma'/2}(\log n)^4)$. Since
+$6+\gamma'/2<4+\gamma'$, both conditions in Section~6.3 hold for
+\[
+          m\ge n^{4+\gamma'+\eps},\qquad
+          4+\gamma'\approx9.16765
+\]
+for every fixed $\eps>0$ and sufficiently large $n$.
+
+\newpage
+\section*{Attribution and scope}
+
+The private information retrieval recursion and the cancellation over
+subsets in Appendix~A follow the ideas of Ragavan
+\cite[Sec.~7.3]{rag}. The singleton terms, the field multiplication
+in the code construction and the parameter estimates are included
+explicitly so that the length bound can be checked from the argument
+here. The hidden choice of one answer and the forced disagreement in
+Section~3 are adapted from the background distribution of Bogner and
+Verduyn Lunel \cite[Secs.~3.1--3.3]{bvl}. Recording an even vector
+of edge differences removes one redundant vertex label.
+
+For threshold reversal the useful statistic is the Shannon entropy of
+that distribution. The sign of the alternating sum in Section~5 is
+essential. The final projection comes from the two different ways
+Section~6 uses the individual outcome probabilities. No claim of
+priority is made. The two earlier research drafts below are included
+for comparison and are unnecessary for the existence proof.
+
+\paragraph{Research process.}
+The original question and proposed directions came from a human
+researcher. OpenAI Codex contributed substantially to developing
+the construction, deriving bounds, drafting the text and checking
+proofs. The checks were internal. This draft invites external review.
+
+\begin{thebibliography}{9}
+\bibitem{rag}
+Seyoon Ragavan.
+\emph{Doubly-Efficient 2-Server PIR with Quasi-Polylogarithmic
+Communication}. December 2026, Section~7.3, especially
+Lemmas~7.12--7.16 and Theorem~7.17.
+\href{https://hexagonmath.org/pdf/2612.01006v2}{Hexagon 2612.01006v2}.
+
+\bibitem{bvl}
+Kevin Bogner and Philip Verduyn Lunel.
+\emph{Perfect Classical Conditional Disclosure of Secrets with
+Polynomial Communication and Shared Randomness}. December 2026,
+Section~3.
+\href{https://hexagonmath.org/pdf/2612.01087v1}{Hexagon 2612.01087v1}.
+
+\bibitem{aht}
+Eric Allender, Shuichi Hirahara and Harsha Tirumala.
+\emph{Kolmogorov Complexity Characterizes Statistical Zero Knowledge}.
+\href{https://people.cs.rutgers.edu/~allender/papers/aht.pdf}{Author
+manuscript}, Theorems~40 and~42.
+
+\bibitem{notice}
+Eric Allender.
+\href{https://people.cs.rutgers.edu/~allender/publications/complete_list.html}{List of publications}.
+See the correction notice in the 2026 entry for \cite{aht}.
+
+\bibitem{lower}
+\emph{A Superlinear Lower Bound for Boolean Projections Reversing
+Kolmogorov Complexity Thresholds}. Unpublished note, December 11, 2026,
+Theorems~1.1 and 7.1.
+
+\bibitem{gap}
+\emph{One-Sided Complexity Gaps and Output Length in Boolean
+Projections}. Unpublished note, revised December 9, 2026.
+\end{thebibliography}
+\end{document}
